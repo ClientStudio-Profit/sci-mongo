@@ -1,2 +1,1 @@
-# belajar-git-jfd
-Belajar full stack buat beginner
+# SCI Server with Mongo
