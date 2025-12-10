@@ -1,5 +1,9 @@
-import Like from "./Like";
-import Match from "./Match";
-import Participant from "./Participant";
+const Like = require("./Like");
+const Match = require("./Match");
+const Participant = require("./Participant");
 
-export { Like, Match, Participant };
+module.exports = {
+  Like,
+  Match,
+  Participant,
+};

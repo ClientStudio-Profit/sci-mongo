@@ -1,5 +1,9 @@
-import ParticipantController from "./ParticipantController";
-import LikeController from "./LikeController";
-import MatchController from "./MatchController";
+const ParticipantController = require("./ParticipantController");
+const LikeController = require("./LikeController");
+const MatchController = require("./MatchController");
 
-export { ParticipantController, LikeController, MatchController };
+module.exports = {
+  ParticipantController,
+  LikeController,
+  MatchController,
+};

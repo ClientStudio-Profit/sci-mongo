@@ -1,9 +1,9 @@
 const express = require("express");
 const router = express.Router();
 
-const participantRoutes = require("./participant.routes");
-const likeRoutes = require("./like.routes");
-const matchRoutes = require("./match.routes");
+const participantRoutes = require("./participant");
+const likeRoutes = require("./like");
+const matchRoutes = require("./match");
 
 // Daftar semua endpoint utama
 router.use("/participants", participantRoutes);

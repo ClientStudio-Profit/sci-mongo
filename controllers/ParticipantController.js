@@ -1,4 +1,4 @@
-const { Participant } = require("../models/Participant");
+const { Participant } = require("../models/");
 
 class ParticipantController {
   static async create(req, res) {

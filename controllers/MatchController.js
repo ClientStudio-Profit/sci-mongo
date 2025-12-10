@@ -1,4 +1,4 @@
-const { Match } = require("../models/Match");
+const { Match } = require("../models/");
 
 class MatchController {
   static async findAll(req, res) {

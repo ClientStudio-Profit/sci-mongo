@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+const mongoose = require("mongoose");
 
 const MatchSchema = new mongoose.Schema(
   {
@@ -18,6 +18,7 @@ const MatchSchema = new mongoose.Schema(
   }
 );
 
+// Cegah duplicate match
 MatchSchema.index({ participant1: 1, participant2: 1 }, { unique: true });
 
-export default mongoose.model("Match", MatchSchema);
+module.exports = mongoose.model("Match", MatchSchema);

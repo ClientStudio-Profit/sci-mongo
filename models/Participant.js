@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+const mongoose = require("mongoose");
 
 const ParticipantSchema = new mongoose.Schema(
   {
@@ -10,7 +10,7 @@ const ParticipantSchema = new mongoose.Schema(
     nomorPunggung: {
       type: Number,
       required: true,
-      unique: true, // nomor punggung tidak boleh sama
+      unique: true,
     },
     address: {
       type: String,
@@ -31,4 +31,4 @@ const ParticipantSchema = new mongoose.Schema(
   }
 );
 
-export default mongoose.model("Participant", ParticipantSchema);
+module.exports = mongoose.model("Participant", ParticipantSchema);

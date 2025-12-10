@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+const mongoose = require("mongoose");
 
 const LikeSchema = new mongoose.Schema(
   {
@@ -15,10 +15,10 @@ const LikeSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-    unique: true,
   }
 );
 
+// 1 peserta hanya boleh like target yang sama 1x
 LikeSchema.index({ picker: 1, target: 1 }, { unique: true });
 
-export default mongoose.model("Like", LikeSchema);
+module.exports = mongoose.model("Like", LikeSchema);

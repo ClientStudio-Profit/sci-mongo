@@ -1,5 +1,5 @@
-const { Like } = require("../models/Like");
-const { Match } = require("../models/Match");
+const { Like } = require("../models/");
+const { Match } = require("../models/");
 
 class LikeController {
   static async create(req, res) {
