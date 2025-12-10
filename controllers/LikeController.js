@@ -1,43 +1,60 @@
-const { Like } = require("../models/");
-const { Match } = require("../models/");
+const { Like, Match, Participant } = require("../models");
 
 class LikeController {
   static async create(req, res) {
     try {
-      const { fromId, toId } = req.body;
+      const { fromNumber, toNumbers } = req.body; // toNumbers = array of participant numbers
 
-      if (fromId === toId) {
-        return res
-          .status(400)
-          .json({ message: "Tidak boleh like diri sendiri!" });
+      if (!Array.isArray(toNumbers) || toNumbers.length === 0) {
+        return res.status(400).json({ message: "Pilih minimal 1 peserta" });
       }
 
-      // Cek sudah like sama?
-      const existing = await Like.findOne({ fromId, toId });
-      if (existing) {
-        return res.status(400).json({ message: "Sudah like orang ini!" });
+      if (toNumbers.length > 3) {
+        return res.status(400).json({ message: "Max pilih 3 peserta" });
       }
 
-      // Cek sudah 3 pilihan?
-      const count = await Like.countDocuments({ fromId });
-      if (count >= 3) {
-        return res.status(400).json({ message: "Max like adalah 3!" });
-      }
+      // Cari participant yang pilih
+      const fromParticipant = await Participant.findOne({ number: fromNumber });
+      if (!fromParticipant)
+        return res.status(404).json({ message: "Peserta tidak ditemukan" });
 
-      // Save like
-      const newLike = await Like.create({ fromId, toId });
+      const createdLikes = [];
 
-      // Cek apakah mutual like?
-      const mutual = await Like.findOne({ fromId: toId, toId: fromId });
+      for (let toNumber of toNumbers) {
+        if (fromNumber === toNumber) continue; // skip diri sendiri
 
-      if (mutual) {
-        await Match.create({
-          participantA: fromId,
-          participantB: toId,
+        // Cari target participant
+        const toParticipant = await Participant.findOne({ number: toNumber });
+        if (!toParticipant) continue;
+
+        // cek sudah like sebelumnya
+        const existing = await Like.findOne({
+          fromId: fromParticipant._id,
+          toId: toParticipant._id,
         });
+        if (existing) continue;
+
+        // create like
+        const newLike = await Like.create({
+          fromId: fromParticipant._id,
+          toId: toParticipant._id,
+        });
+        createdLikes.push(newLike);
+
+        // cek mutual like
+        const mutual = await Like.findOne({
+          fromId: toParticipant._id,
+          toId: fromParticipant._id,
+        });
+        if (mutual) {
+          await Match.create({
+            participantA: fromParticipant._id,
+            participantB: toParticipant._id,
+          });
+        }
       }
 
-      res.status(201).json(newLike);
+      res.status(201).json({ message: "Likes created", createdLikes });
     } catch (error) {
       res.status(500).json({ error: error.message });
     }

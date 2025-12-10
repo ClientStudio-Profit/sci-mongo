@@ -11,4 +11,13 @@ router.get("/:id", ParticipantController.findOne);
 // POST tambah peserta baru
 router.post("/", ParticipantController.create);
 
+// PUT update peserta (replace seluruh data)
+router.put("/:id", ParticipantController.update);
+
+// PATCH update sebagian data
+router.patch("/:id", ParticipantController.updatePartial);
+
+// DELETE peserta
+router.delete("/:id", ParticipantController.delete);
+
 module.exports = router;

@@ -7,7 +7,7 @@ const ParticipantSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
-    nomorPunggung: {
+    number: {
       type: Number,
       required: true,
       unique: true,
