@@ -2,33 +2,16 @@ const mongoose = require("mongoose");
 
 const ParticipantSchema = new mongoose.Schema(
   {
-    fullName: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    number: {
-      type: Number,
-      required: true,
-      unique: true,
-    },
-    address: {
-      type: String,
-      default: "",
-    },
-    gender: {
-      type: String,
-      enum: ["M", "F"],
-      required: true,
-    },
-    image: {
-      type: String,
-      default: "",
-    },
+    fullName: { type: String, required: true, trim: true },
+    number: { type: Number, required: true },
+    address: { type: String, default: "" },
+    gender: { type: String, enum: ["M", "F"], required: true },
+    image: { type: String, default: "" },
   },
-  {
-    timestamps: true,
-  }
+  { timestamps: true }
 );
+
+// UNIQUE untuk kombinasi gender + number
+ParticipantSchema.index({ number: 1, gender: 1 }, { unique: true });
 
 module.exports = mongoose.model("Participant", ParticipantSchema);

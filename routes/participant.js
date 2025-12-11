@@ -6,7 +6,7 @@ const { ParticipantController } = require("../controllers");
 router.get("/", ParticipantController.findAll);
 
 // GET 1 peserta berdasarkan ID
-router.get("/:id", ParticipantController.findOne);
+router.get("/:number", ParticipantController.findOne);
 
 // POST tambah peserta baru
 router.post("/", ParticipantController.create);
@@ -15,7 +15,7 @@ router.post("/", ParticipantController.create);
 router.put("/:id", ParticipantController.update);
 
 // PATCH update sebagian data
-router.patch("/:id", ParticipantController.updatePartial);
+// router.patch("/:id", ParticipantController.updatePartial);
 
 // DELETE peserta
 router.delete("/:id", ParticipantController.delete);

@@ -1,4 +1,4 @@
-const { Participant } = require("../models");
+const Participant = require("../models/Participant");
 
 class ParticipantController {
   static async findAll(req, res) {
@@ -12,8 +12,8 @@ class ParticipantController {
 
   static async findOne(req, res) {
     try {
-      const { id } = req.params;
-      const participant = await Participant.findById(id);
+      const { number } = req.params;
+      const participant = await Participant.findOne({ number });
       if (!participant) return res.status(404).json({ message: "Not found" });
       res.status(200).json(participant);
     } catch (error) {
@@ -37,11 +37,10 @@ class ParticipantController {
     }
   }
 
-  // PUT update seluruh data
   static async update(req, res) {
     try {
-      const { id } = req.params;
-      const updated = await Participant.findByIdAndUpdate(id, req.body, {
+      const { number } = req.params;
+      const updated = await Participant.findOneAndUpdate({ number }, req.body, {
         new: true,
         runValidators: true,
       });
@@ -52,27 +51,10 @@ class ParticipantController {
     }
   }
 
-  // PATCH update sebagian data
-  static async updatePartial(req, res) {
-    try {
-      const { id } = req.params;
-      const updated = await Participant.findByIdAndUpdate(
-        id,
-        { $set: req.body },
-        { new: true, runValidators: true }
-      );
-      if (!updated) return res.status(404).json({ message: "Not found" });
-      res.status(200).json(updated);
-    } catch (error) {
-      res.status(500).json({ error: error.message });
-    }
-  }
-
-  // DELETE peserta
   static async delete(req, res) {
     try {
-      const { id } = req.params;
-      const deleted = await Participant.findByIdAndDelete(id);
+      const { number } = req.params;
+      const deleted = await Participant.findOneAndDelete({ number });
       if (!deleted) return res.status(404).json({ message: "Not found" });
       res.status(200).json({ message: "Deleted successfully" });
     } catch (error) {
