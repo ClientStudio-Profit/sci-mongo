@@ -3,6 +3,6 @@ const router = express.Router();
 const { MatchController } = require("../controllers");
 
 router.get("/", MatchController.getMatches);
-router.post("/generate", MatchController.generateMatches);
+// router.post("/generate", MatchController.generateMatches);
 
 module.exports = router;

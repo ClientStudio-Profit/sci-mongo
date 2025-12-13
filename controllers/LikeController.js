@@ -135,6 +135,15 @@ class LikeController {
     await Match.deleteMany({});
     res.json({ message: "All likes & matches deleted" });
   }
+
+  static async deleteOne(req, res) {
+    await Like.findByIdAndDelete(req.params.id);
+    await Match.deleteMany({
+      $or: [{ p1: req.params.id }, { p2: req.params.id }],
+    });
+
+    res.json({ message: "Like deleted" });
+  }
 }
 
 module.exports = LikeController;
