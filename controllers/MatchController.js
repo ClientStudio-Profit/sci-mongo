@@ -1,4 +1,5 @@
 const Match = require("../models/Match");
+const Like = require("../models/Like");
 
 class MatchController {
   // ===============================
@@ -35,6 +36,48 @@ class MatchController {
       res.json({
         total: result.length,
         matches: result,
+      });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  }
+
+  // ===============================
+  // 💘 GENERATE MATCHES (MUTUAL LIKE)
+  // ===============================
+  static async generateMatches(req, res) {
+    try {
+      const likes = await Like.find();
+      let created = 0;
+
+      for (const like of likes) {
+        for (const targetId of like.to) {
+          // cek mutual like
+          const mutual = await Like.findOne({
+            from: targetId,
+            to: like.from,
+          });
+
+          if (!mutual) continue;
+
+          // urutkan supaya tidak duplicate (A-B == B-A)
+          const [p1, p2] =
+            like.from.toString() < targetId.toString()
+              ? [like.from, targetId]
+              : [targetId, like.from];
+
+          // cek match sudah ada
+          const exists = await Match.findOne({ p1, p2 });
+          if (exists) continue;
+
+          await Match.create({ p1, p2 });
+          created++;
+        }
+      }
+
+      res.json({
+        message: "Matches generated successfully",
+        totalCreated: created,
       });
     } catch (err) {
       res.status(500).json({ error: err.message });
