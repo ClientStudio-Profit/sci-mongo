@@ -1,69 +1,118 @@
 const Match = require("../models/Match");
 const Participant = require("../models/Participant");
+const Like = require("../models/Like");
 
 class MatchController {
   static async findAll(req, res) {
-    try {
-      const matches = await Match.find();
-      const result = [];
+    const matches = await Match.find().sort({ createdAt: -1 });
+    const result = [];
 
-      for (let match of matches) {
-        const p1 = await Participant.findOne({ number: match.participant1 });
-        const p2 = await Participant.findOne({ number: match.participant2 });
-        result.push({
-          participant1: p1
-            ? { number: p1.number, fullName: p1.fullName, gender: p1.gender }
-            : null,
-          participant2: p2
-            ? { number: p2.number, fullName: p2.fullName, gender: p2.gender }
-            : null,
-          createdAt: match.createdAt,
-        });
-      }
-
-      res.status(200).json(matches);
-    } catch (error) {
-      res.status(500).json({ error: error.message });
-    }
-  }
-
-  static async findByParticipantNumber(req, res) {
-    try {
-      const { number } = req.params;
-      const matches = await Match.find({
-        $or: [{ participant1: number }, { participant2: number }],
+    for (const m of matches) {
+      const p1 = await Participant.findOne({
+        number: m.p1Number,
+        gender: m.p1Gender,
+      });
+      const p2 = await Participant.findOne({
+        number: m.p2Number,
+        gender: m.p2Gender,
       });
 
-      const result = [];
-      for (let match of matches) {
-        const p1 = await Participant.findOne({ number: match.participant1 });
-        const p2 = await Participant.findOne({ number: match.participant2 });
-        result.push({
-          participant1: p1
-            ? { number: p1.number, fullName: p1.fullName, gender: p1.gender }
-            : null,
-          participant2: p2
-            ? { number: p2.number, fullName: p2.fullName, gender: p2.gender }
-            : null,
-          createdAt: match.createdAt,
-        });
-      }
-
-      res.status(200).json(result);
-    } catch (error) {
-      res.status(500).json({ error: error.message });
+      result.push({
+        _id: m._id,
+        participant1: p1,
+        participant2: p2,
+        createdAt: m.createdAt,
+      });
     }
+
+    res.json(result);
+  }
+
+  static async findByParticipant(req, res) {
+    const { number, gender } = req.params;
+
+    const matches = await Match.find({
+      $or: [
+        { p1Number: number, p1Gender: gender },
+        { p2Number: number, p2Gender: gender },
+      ],
+    });
+
+    const result = [];
+
+    for (const m of matches) {
+      const p1 = await Participant.findOne({
+        number: m.p1Number,
+        gender: m.p1Gender,
+      });
+      const p2 = await Participant.findOne({
+        number: m.p2Number,
+        gender: m.p2Gender,
+      });
+
+      result.push({
+        participant1: p1,
+        participant2: p2,
+        createdAt: m.createdAt,
+      });
+    }
+
+    res.json(result);
+  }
+
+  // 🔥 TAMBAHAN: GENERATE MATCHES DARI LIKE
+  static async generateMatches(req, res) {
+    // optional reset
+    await Match.deleteMany({});
+
+    const likes = await Like.find();
+    let created = 0;
+
+    for (const like of likes) {
+      const mutual = await Like.findOne({
+        fromNumber: like.toNumber,
+        fromGender: like.toGender,
+        toNumber: like.fromNumber,
+        toGender: like.fromGender,
+      });
+
+      if (!mutual) continue;
+
+      // normalize order
+      const pair = [
+        { n: like.fromNumber, g: like.fromGender },
+        { n: like.toNumber, g: like.toGender },
+      ].sort((a, b) => `${a.n}${a.g}`.localeCompare(`${b.n}${b.g}`));
+
+      const exists = await Match.findOne({
+        p1Number: pair[0].n,
+        p1Gender: pair[0].g,
+        p2Number: pair[1].n,
+        p2Gender: pair[1].g,
+      });
+
+      if (exists) continue;
+
+      await Match.create({
+        p1Number: pair[0].n,
+        p1Gender: pair[0].g,
+        p2Number: pair[1].n,
+        p2Gender: pair[1].g,
+      });
+
+      created++;
+    }
+
+    res.json({
+      message: "Matches generated",
+      total: created,
+    });
   }
 
   static async delete(req, res) {
-    try {
-      const { id } = req.params; // MongoDB _id
-      const deleted = await Match.findByIdAndDelete(id);
-      if (!deleted) return res.status(404).json({ message: "Match not found" });
-      res.status(200).json({ message: "Match deleted successfully" });
-    } catch (error) {
-      res.status(500).json({ error: error.message });
-    }
+    const { id } = req.params;
+    await Match.findByIdAndDelete(id);
+    res.json({ message: "Match deleted" });
   }
 }
 

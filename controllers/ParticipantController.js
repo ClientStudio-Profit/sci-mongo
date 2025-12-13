@@ -2,64 +2,54 @@ const Participant = require("../models/Participant");
 
 class ParticipantController {
   static async findAll(req, res) {
-    try {
-      const data = await Participant.find();
-      res.status(200).json(data);
-    } catch (error) {
-      res.status(500).json({ error: error.message });
-    }
+    const data = await Participant.find().sort({ createdAt: -1 });
+    res.json(data);
   }
 
   static async findOne(req, res) {
-    try {
-      const { number } = req.params;
-      const participant = await Participant.findOne({ number });
-      if (!participant) return res.status(404).json({ message: "Not found" });
-      res.status(200).json(participant);
-    } catch (error) {
-      res.status(500).json({ error: error.message });
-    }
+    const { number, gender } = req.params;
+    const participant = await Participant.findOne({ number, gender });
+
+    if (!participant)
+      return res.status(404).json({ message: "Participant not found" });
+
+    res.json(participant);
   }
 
   static async create(req, res) {
-    try {
-      const { fullName, number, address, gender, image } = req.body;
-      const newParticipant = await Participant.create({
-        fullName,
-        number,
-        address,
-        gender,
-        image,
-      });
-      res.status(201).json(newParticipant);
-    } catch (error) {
-      res.status(500).json({ error: error.message });
-    }
+    const { fullName, number, address, gender, image } = req.body;
+    const participant = await Participant.create({
+      fullName,
+      number,
+      address,
+      gender,
+      image,
+    });
+    res.status(201).json(participant);
   }
 
   static async update(req, res) {
-    try {
-      const { number } = req.params;
-      const updated = await Participant.findOneAndUpdate({ number }, req.body, {
-        new: true,
-        runValidators: true,
-      });
-      if (!updated) return res.status(404).json({ message: "Not found" });
-      res.status(200).json(updated);
-    } catch (error) {
-      res.status(500).json({ error: error.message });
-    }
+    const { number, gender } = req.params;
+    const updated = await Participant.findOneAndUpdate(
+      { number, gender },
+      req.body,
+      { new: true }
+    );
+
+    if (!updated)
+      return res.status(404).json({ message: "Participant not found" });
+
+    res.json(updated);
   }
 
   static async delete(req, res) {
-    try {
-      const { number } = req.params;
-      const deleted = await Participant.findOneAndDelete({ number });
-      if (!deleted) return res.status(404).json({ message: "Not found" });
-      res.status(200).json({ message: "Deleted successfully" });
-    } catch (error) {
-      res.status(500).json({ error: error.message });
-    }
+    const { number, gender } = req.params;
+    const deleted = await Participant.findOneAndDelete({ number, gender });
+
+    if (!deleted)
+      return res.status(404).json({ message: "Participant not found" });
+
+    res.json({ message: "Deleted successfully" });
   }
 }
 

@@ -11,7 +11,7 @@ const ParticipantSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// UNIQUE untuk kombinasi gender + number
+// 🔥 SAME NUMBER allowed, different gender
 ParticipantSchema.index({ number: 1, gender: 1 }, { unique: true });
 
 module.exports = mongoose.model("Participant", ParticipantSchema);

@@ -3,88 +3,133 @@ const Match = require("../models/Match");
 const Participant = require("../models/Participant");
 
 class LikeController {
+  // ===============================
   // CREATE LIKE
+  // ===============================
   static async create(req, res) {
     try {
-      const { fromNumber, toNumbers } = req.body;
+      const { fromNumber, fromGender, toParticipants } = req.body;
 
-      // Validation
-      if (!fromNumber)
-        return res.status(400).json({ message: "fromNumber wajib diisi" });
+      if (!fromNumber || !fromGender)
+        return res.status(400).json({ message: "Invalid sender" });
 
-      if (!Array.isArray(toNumbers) || toNumbers.length === 0)
-        return res.status(400).json({ message: "Pilih minimal 1 member" });
-
-      if (toNumbers.length > 4)
-        return res.status(400).json({ message: "Max pilih 4 member" });
-
-      // Check if sender exists
-      const fromParticipant = await Participant.findOne({ number: fromNumber });
-      if (!fromParticipant)
+      if (!Array.isArray(toParticipants) || toParticipants.length === 0)
         return res
-          .status(404)
-          .json({ message: "Member pengirim tidak ditemukan" });
+          .status(400)
+          .json({ message: "Choose at least 1 participant" });
 
-      const createdLikes = [];
+      if (toParticipants.length > 4)
+        return res.status(400).json({ message: "Max 4 allowed" });
 
-      for (let toNumber of toNumbers) {
-        // Prevent liking own number
-        if (fromNumber === toNumber) continue;
+      // check sender
+      const sender = await Participant.findOne({
+        number: fromNumber,
+        gender: fromGender,
+      });
 
-        // Check if target participant exists
-        const toParticipant = await Participant.findOne({ number: toNumber });
-        if (!toParticipant) continue;
+      if (!sender) return res.status(404).json({ message: "Sender not found" });
 
-        // Gender restriction: skip same gender
-        if (fromParticipant.gender === toParticipant.gender) continue;
+      // total like limit
+      const totalLikes = await Like.countDocuments({
+        fromNumber,
+        fromGender,
+      });
 
-        // Check if like already exists
-        const existing = await Like.findOne({ fromNumber, toNumber });
-        if (existing) continue;
+      if (totalLikes >= 4)
+        return res.status(400).json({ message: "Like limit reached" });
 
-        // Create new like
-        const newLike = await Like.create({ fromNumber, toNumber });
-        createdLikes.push(newLike);
+      let created = 0;
 
-        // Check mutual like → create match
+      for (const target of toParticipants) {
+        // skip same gender
+        if (fromGender === target.gender) continue;
+
+        // prevent duplicate
+        const exists = await Like.findOne({
+          fromNumber,
+          fromGender,
+          toNumber: target.number,
+          toGender: target.gender,
+        });
+        if (exists) continue;
+
+        // create like
+        await Like.create({
+          fromNumber,
+          fromGender,
+          toNumber: target.number,
+          toGender: target.gender,
+        });
+
+        created++;
+
+        // 🔥 MUTUAL LIKE CHECK
         const mutual = await Like.findOne({
-          fromNumber: toNumber,
+          fromNumber: target.number,
+          fromGender: target.gender,
           toNumber: fromNumber,
+          toGender: fromGender,
         });
 
         if (mutual) {
-          // Sort smaller number first → avoid duplicates
-          const [p1, p2] = [fromNumber, toNumber].sort((a, b) => a - b);
+          // normalize order (avoid duplicate match)
+          const pair = [
+            { n: fromNumber, g: fromGender },
+            { n: target.number, g: target.gender },
+          ].sort((a, b) => `${a.n}${a.g}`.localeCompare(`${b.n}${b.g}`));
 
-          // Check if match already exists
-          const existMatch = await Match.findOne({
-            participant1: p1,
-            participant2: p2,
-          });
-          if (!existMatch) {
-            await Match.create({ participant1: p1, participant2: p2 });
-          }
+          await Match.findOneAndUpdate(
+            {
+              p1Number: pair[0].n,
+              p1Gender: pair[0].g,
+              p2Number: pair[1].n,
+              p2Gender: pair[1].g,
+            },
+            {},
+            { upsert: true }
+          );
         }
       }
 
       res.status(201).json({
-        message: "Likes berhasil dibuat",
-        total: createdLikes.length,
-        createdLikes,
+        message: "Likes processed",
+        created,
       });
-    } catch (error) {
-      res.status(500).json({ error: error.message });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
     }
   }
 
+  // ===============================
   // GET ALL LIKES
+  // ===============================
   static async findAll(req, res) {
-    try {
-      const likes = await Like.find().sort({ _id: -1 });
-      res.status(200).json(likes);
-    } catch (error) {
-      res.status(500).json({ error: error.message });
-    }
+    const likes = await Like.find().sort({ createdAt: -1 });
+    res.json(likes);
+  }
+
+  // ===============================
+  // DELETE SINGLE LIKE (OPTIONAL)
+  // ===============================
+  static async delete(req, res) {
+    const { id } = req.params;
+    const deleted = await Like.findByIdAndDelete(id);
+
+    if (!deleted) return res.status(404).json({ message: "Like not found" });
+
+    res.json({ message: "Like deleted" });
+  }
+
+  // ===============================
+  // 🔥 DELETE ALL LIKES + MATCHES
+  // ===============================
+  static async deleteAll(req, res) {
+    await Like.deleteMany({});
+    await Match.deleteMany({});
+
+    res.json({
+      message: "All likes and matches deleted",
+    });
   }
 }
 

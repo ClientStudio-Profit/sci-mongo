@@ -4,7 +4,8 @@ const { MatchController } = require("../controllers");
 
 // Match
 router.get("/", MatchController.findAll);
-router.get("/search/:number", MatchController.findByParticipantNumber);
+router.get("/search/:number/:gender", MatchController.findByParticipant);
+router.post("/matches/generate", MatchController.generateMatches);
 router.delete("/:id", MatchController.delete);
 
 module.exports = router;
