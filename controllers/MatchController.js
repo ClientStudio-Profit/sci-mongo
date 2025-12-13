@@ -50,27 +50,37 @@ class MatchController {
       const likes = await Like.find();
       let created = 0;
 
+      // create a map for easy mutual like check
+      const likeMap = new Map();
+      likes.forEach((like) => {
+        likeMap.set(
+          like.from.toString(),
+          like.to.map((id) => id.toString())
+        );
+      });
+
       for (const like of likes) {
+        const fromId = like.from.toString();
         if (!like.to || like.to.length === 0) continue;
 
         for (const targetId of like.to) {
-          // check mutual like properly
-          const mutual = await Like.findOne({
-            from: targetId,
-            to: like.from,
-          });
-          if (!mutual) continue;
+          const targetIdStr = targetId.toString();
 
-          // sort ids as ObjectId strings
-          const fromId = like.from.toString();
-          const toId = targetId.toString();
-          const [p1, p2] = fromId < toId ? [fromId, toId] : [toId, fromId];
+          // check mutual like using map
+          const targetLikes = likeMap.get(targetIdStr) || [];
+          if (!targetLikes.includes(fromId)) continue;
 
+          // sort to avoid duplicate match (A-B == B-A)
+          const [p1, p2] =
+            fromId < targetIdStr
+              ? [fromId, targetIdStr]
+              : [targetIdStr, fromId];
+
+          // create match if not exists
           try {
             await Match.create({ p1, p2 });
             created++;
           } catch (err) {
-            // ignore duplicate key errors
             if (err.code !== 11000) {
               console.error("Match create error:", err);
             }
