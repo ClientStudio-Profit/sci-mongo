@@ -57,7 +57,7 @@ class MatchController {
           // check mutual like properly
           const mutual = await Like.findOne({
             from: targetId,
-            to: { $in: [like.from] },
+            to: like.from,
           });
           if (!mutual) continue;
 
