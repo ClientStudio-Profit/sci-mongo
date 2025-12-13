@@ -47,34 +47,34 @@ class MatchController {
   // ===============================
   static async generateMatches(req, res) {
     try {
-      const likes = await Like.find(); // all likes
+      const likes = await Like.find();
       let created = 0;
 
       for (const like of likes) {
-        // ensure like.to exists and is array
         if (!like.to || like.to.length === 0) continue;
 
         for (const targetId of like.to) {
-          // mutual like check (target's likes include current participant)
+          // check mutual like properly
           const mutual = await Like.findOne({
             from: targetId,
             to: { $in: [like.from] },
           });
-
           if (!mutual) continue;
 
-          // order participants to avoid duplicates (A-B == B-A)
-          const [p1, p2] =
-            like.from.toString() < targetId.toString()
-              ? [like.from, targetId]
-              : [targetId, like.from];
+          // sort ids as ObjectId strings
+          const fromId = like.from.toString();
+          const toId = targetId.toString();
+          const [p1, p2] = fromId < toId ? [fromId, toId] : [toId, fromId];
 
-          // check if match already exists
-          const exists = await Match.findOne({ p1, p2 });
-          if (exists) continue;
-
-          await Match.create({ p1, p2 });
-          created++;
+          try {
+            await Match.create({ p1, p2 });
+            created++;
+          } catch (err) {
+            // ignore duplicate key errors
+            if (err.code !== 11000) {
+              console.error("Match create error:", err);
+            }
+          }
         }
       }
 
