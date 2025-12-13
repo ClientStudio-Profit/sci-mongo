@@ -4,132 +4,117 @@ const Participant = require("../models/Participant");
 
 class LikeController {
   // ===============================
-  // CREATE LIKE
+  // SUBMIT LIKES + AUTO MATCH
   // ===============================
-  static async create(req, res) {
+  static async submit(req, res) {
     try {
-      const { fromNumber, fromGender, toParticipants } = req.body;
+      const { participantId, likes } = req.body;
 
-      if (!fromNumber || !fromGender)
-        return res.status(400).json({ message: "Invalid sender" });
+      if (!participantId || !Array.isArray(likes))
+        return res.status(400).json({ message: "Invalid payload" });
 
-      if (!Array.isArray(toParticipants) || toParticipants.length === 0)
+      if (likes.length === 0)
         return res
           .status(400)
           .json({ message: "Choose at least 1 participant" });
 
-      if (toParticipants.length > 4)
-        return res.status(400).json({ message: "Max 4 allowed" });
+      if (likes.length > 4)
+        return res.status(400).json({ message: "Max 4 likes allowed" });
 
-      // check sender
-      const sender = await Participant.findOne({
-        number: fromNumber,
-        gender: fromGender,
-      });
+      // sender
+      const sender = await Participant.findById(participantId);
+      if (!sender)
+        return res.status(404).json({ message: "Participant not found" });
 
-      if (!sender) return res.status(404).json({ message: "Sender not found" });
+      // ❌ duplicate id
+      const uniqueLikes = [...new Set(likes)];
+      if (uniqueLikes.length !== likes.length)
+        return res.status(400).json({ message: "Duplicate likes detected" });
 
-      // total like limit
-      const totalLikes = await Like.countDocuments({
-        fromNumber,
-        fromGender,
-      });
+      // validate target
+      for (const targetId of likes) {
+        if (targetId === participantId)
+          return res.status(400).json({ message: "Cannot like yourself" });
 
-      if (totalLikes >= 4)
-        return res.status(400).json({ message: "Like limit reached" });
+        const target = await Participant.findById(targetId);
+        if (!target)
+          return res
+            .status(404)
+            .json({ message: "Target participant not found" });
 
-      let created = 0;
+        if (target.gender === sender.gender)
+          return res.status(400).json({ message: "Same gender not allowed" });
+      }
 
-      for (const target of toParticipants) {
-        // skip same gender
-        if (fromGender === target.gender) continue;
+      // find or create like doc
+      let likeDoc = await Like.findOne({ participantId });
 
-        // prevent duplicate
-        const exists = await Like.findOne({
-          fromNumber,
-          fromGender,
-          toNumber: target.number,
-          toGender: target.gender,
+      if (!likeDoc) {
+        likeDoc = await Like.create({
+          participantId,
+          fullName: sender.fullName,
+          number: sender.number,
+          gender: sender.gender,
+          image: sender.image,
+          address: sender.address,
+          likes: [],
         });
+      }
+
+      // replace likes
+      likeDoc.likes = likes;
+      await likeDoc.save();
+
+      // ===============================
+      // 🔥 AUTO GENERATE MATCH
+      // ===============================
+      let matchesCreated = 0;
+
+      for (const targetId of likes) {
+        const targetLikeDoc = await Like.findOne({
+          participantId: targetId,
+          likes: participantId,
+        });
+
+        if (!targetLikeDoc) continue;
+
+        // normalize order (prevent duplicate)
+        const pair = [participantId, targetId].sort();
+
+        const exists = await Match.findOne({
+          p1: pair[0],
+          p2: pair[1],
+        });
+
         if (exists) continue;
 
-        // create like
-        await Like.create({
-          fromNumber,
-          fromGender,
-          toNumber: target.number,
-          toGender: target.gender,
+        await Match.create({
+          p1: pair[0],
+          p2: pair[1],
         });
 
-        created++;
-
-        // 🔥 MUTUAL LIKE CHECK
-        const mutual = await Like.findOne({
-          fromNumber: target.number,
-          fromGender: target.gender,
-          toNumber: fromNumber,
-          toGender: fromGender,
-        });
-
-        if (mutual) {
-          // normalize order (avoid duplicate match)
-          const pair = [
-            { n: fromNumber, g: fromGender },
-            { n: target.number, g: target.gender },
-          ].sort((a, b) => `${a.n}${a.g}`.localeCompare(`${b.n}${b.g}`));
-
-          await Match.findOneAndUpdate(
-            {
-              p1Number: pair[0].n,
-              p1Gender: pair[0].g,
-              p2Number: pair[1].n,
-              p2Gender: pair[1].g,
-            },
-            {},
-            { upsert: true }
-          );
-        }
+        matchesCreated++;
       }
 
       res.status(201).json({
-        message: "Likes processed",
-        created,
+        message: "Likes submitted successfully",
+        totalLikes: likeDoc.likes.length,
+        matchesCreated,
       });
     } catch (err) {
       res.status(500).json({ error: err.message });
     }
   }
 
-  // ===============================
-  // GET ALL LIKES
-  // ===============================
   static async findAll(req, res) {
-    const likes = await Like.find().sort({ createdAt: -1 });
+    const likes = await Like.find().populate("likes");
     res.json(likes);
   }
 
-  // ===============================
-  // DELETE SINGLE LIKE (OPTIONAL)
-  // ===============================
-  static async delete(req, res) {
-    const { id } = req.params;
-    const deleted = await Like.findByIdAndDelete(id);
-
-    if (!deleted) return res.status(404).json({ message: "Like not found" });
-
-    res.json({ message: "Like deleted" });
-  }
-
-  // ===============================
-  // 🔥 DELETE ALL LIKES + MATCHES
-  // ===============================
   static async deleteAll(req, res) {
     await Like.deleteMany({});
     await Match.deleteMany({});
-
-    res.json({
-      message: "All likes and matches deleted",
-    });
+    res.json({ message: "All likes & matches deleted" });
   }
 }
 

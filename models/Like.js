@@ -2,24 +2,27 @@ const mongoose = require("mongoose");
 
 const LikeSchema = new mongoose.Schema(
   {
-    fromNumber: { type: Number, required: true },
-    fromGender: { type: String, enum: ["M", "F"], required: true },
+    participantId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Participant",
+      required: true,
+      unique: true, // 1 participant = 1 doc
+    },
 
-    toNumber: { type: Number, required: true },
-    toGender: { type: String, enum: ["M", "F"], required: true },
+    fullName: String,
+    number: Number,
+    gender: { type: String, enum: ["M", "F"] },
+    image: String,
+    address: String,
+
+    likes: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Participant",
+      },
+    ],
   },
   { timestamps: true }
-);
-
-// 🔥 prevent duplicate like
-LikeSchema.index(
-  {
-    fromNumber: 1,
-    fromGender: 1,
-    toNumber: 1,
-    toGender: 1,
-  },
-  { unique: true }
 );
 
 module.exports = mongoose.model("Like", LikeSchema);

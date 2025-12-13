@@ -2,22 +2,25 @@ const mongoose = require("mongoose");
 
 const MatchSchema = new mongoose.Schema(
   {
-    p1Number: { type: Number, required: true },
-    p1Gender: { type: String, enum: ["M", "F"], required: true },
-
-    p2Number: { type: Number, required: true },
-    p2Gender: { type: String, enum: ["M", "F"], required: true },
+    p1: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Participant",
+      required: true,
+    },
+    p2: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Participant",
+      required: true,
+    },
   },
   { timestamps: true }
 );
 
-// 🔥 prevent duplicate match
+// 🔥 prevent duplicate match (A-B = B-A)
 MatchSchema.index(
   {
-    p1Number: 1,
-    p1Gender: 1,
-    p2Number: 1,
-    p2Gender: 1,
+    p1: 1,
+    p2: 1,
   },
   { unique: true }
 );
