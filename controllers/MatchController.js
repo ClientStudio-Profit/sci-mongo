@@ -47,26 +47,29 @@ class MatchController {
   // ===============================
   static async generateMatches(req, res) {
     try {
-      const likes = await Like.find();
+      const likes = await Like.find(); // all likes
       let created = 0;
 
       for (const like of likes) {
+        // ensure like.to exists and is array
+        if (!like.to || like.to.length === 0) continue;
+
         for (const targetId of like.to) {
-          // cek mutual like
+          // mutual like check (target's likes include current participant)
           const mutual = await Like.findOne({
             from: targetId,
-            to: like.from,
+            to: { $in: [like.from] },
           });
 
           if (!mutual) continue;
 
-          // urutkan supaya tidak duplicate (A-B == B-A)
+          // order participants to avoid duplicates (A-B == B-A)
           const [p1, p2] =
             like.from.toString() < targetId.toString()
               ? [like.from, targetId]
               : [targetId, like.from];
 
-          // cek match sudah ada
+          // check if match already exists
           const exists = await Match.findOne({ p1, p2 });
           if (exists) continue;
 
@@ -80,6 +83,7 @@ class MatchController {
         totalCreated: created,
       });
     } catch (err) {
+      console.error("Generate Matches Error:", err);
       res.status(500).json({ error: err.message });
     }
   }
