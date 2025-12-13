@@ -50,43 +50,32 @@ class MatchController {
       const likes = await Like.find();
       let created = 0;
 
-      // filter out invalid likes
-      const validLikes = likes.filter(
-        (like) => like.from && like.to && like.to.length > 0
-      );
+      for (const like of likes) {
+        if (!like.likes || like.likes.length === 0) continue;
 
-      // create a map for quick mutual like lookup
-      const likeMap = new Map();
-      validLikes.forEach((like) => {
-        likeMap.set(
-          like.from.toString(),
-          like.to.map((id) => id.toString())
-        );
-      });
-
-      for (const like of validLikes) {
-        const fromId = like.from.toString();
-
-        for (const targetId of like.to) {
+        for (const targetId of like.likes) {
           if (!targetId) continue;
-          const targetIdStr = targetId.toString();
 
-          // check mutual like
-          const targetLikes = likeMap.get(targetIdStr) || [];
-          if (!targetLikes.includes(fromId)) continue;
+          // Check mutual like
+          const mutual = await Like.findOne({
+            participantId: targetId,
+            likes: { $in: [like.participantId] },
+          });
+          if (!mutual) continue;
 
-          // sort ids to avoid duplicates
-          const [p1, p2] =
-            fromId < targetIdStr
-              ? [fromId, targetIdStr]
-              : [targetIdStr, fromId];
+          // Sort IDs as strings to prevent duplicates
+          const fromId = like.participantId.toString();
+          const toId = targetId.toString();
+          const [p1, p2] = fromId < toId ? [fromId, toId] : [toId, fromId];
 
-          // create match if not exists
           try {
             await Match.create({ p1, p2 });
             created++;
           } catch (err) {
-            if (err.code !== 11000) console.error("Match create error:", err);
+            // ignore duplicate key errors
+            if (err.code !== 11000) {
+              console.error("Match create error:", err);
+            }
           }
         }
       }
