@@ -4,7 +4,7 @@ const Participant = require("../models/Participant");
 
 class LikeController {
   // ===============================
-  // SUBMIT LIKES + AUTO MATCH
+  // SUBMIT LIKES (APPEND, MAX 4)
   // ===============================
   static async submit(req, res) {
     try {
@@ -19,34 +19,33 @@ class LikeController {
           .json({ message: "Choose at least 1 participant" });
 
       if (likes.length > 4)
-        return res.status(400).json({ message: "Max 4 likes allowed" });
+        return res.status(400).json({ message: "Max 4 likes per submit" });
 
-      // sender
+      // ===============================
+      // VALIDATE SENDER
+      // ===============================
       const sender = await Participant.findById(participantId);
       if (!sender)
         return res.status(404).json({ message: "Participant not found" });
 
-      // ❌ duplicate id
-      const uniqueLikes = [...new Set(likes)];
-      if (uniqueLikes.length !== likes.length)
-        return res.status(400).json({ message: "Duplicate likes detected" });
-
-      // validate target
+      // ===============================
+      // VALIDATE TARGETS
+      // ===============================
       for (const targetId of likes) {
-        if (targetId === participantId)
+        if (targetId.toString() === participantId)
           return res.status(400).json({ message: "Cannot like yourself" });
 
         const target = await Participant.findById(targetId);
         if (!target)
-          return res
-            .status(404)
-            .json({ message: "Target participant not found" });
+          return res.status(404).json({ message: "Target not found" });
 
         if (target.gender === sender.gender)
           return res.status(400).json({ message: "Same gender not allowed" });
       }
 
-      // find or create like doc
+      // ===============================
+      // FIND / CREATE LIKE DOC
+      // ===============================
       let likeDoc = await Like.findOne({ participantId });
 
       if (!likeDoc) {
@@ -61,12 +60,26 @@ class LikeController {
         });
       }
 
-      // replace likes
-      likeDoc.likes = likes;
+      // ===============================
+      // 🔥 APPEND LIKES (NO DUPLICATE)
+      // ===============================
+      const mergedLikes = [
+        ...new Set([
+          ...likeDoc.likes.map((id) => id.toString()),
+          ...likes.map((id) => id.toString()),
+        ]),
+      ];
+
+      if (mergedLikes.length > 4)
+        return res.status(400).json({
+          message: "You already reached max 4 total likes",
+        });
+
+      likeDoc.likes = mergedLikes;
       await likeDoc.save();
 
       // ===============================
-      // 🔥 AUTO GENERATE MATCH
+      // 🔥 AUTO GENERATE MATCHES
       // ===============================
       let matchesCreated = 0;
 
@@ -78,8 +91,8 @@ class LikeController {
 
         if (!targetLikeDoc) continue;
 
-        // normalize order (prevent duplicate)
-        const pair = [participantId, targetId].sort();
+        // normalize pair (avoid duplicate match)
+        const pair = [participantId.toString(), targetId.toString()].sort();
 
         const exists = await Match.findOne({
           p1: pair[0],
@@ -97,7 +110,7 @@ class LikeController {
       }
 
       res.status(201).json({
-        message: "Likes submitted successfully",
+        message: "Likes saved",
         totalLikes: likeDoc.likes.length,
         matchesCreated,
       });
@@ -106,11 +119,17 @@ class LikeController {
     }
   }
 
+  // ===============================
+  // GET ALL LIKES
+  // ===============================
   static async findAll(req, res) {
-    const likes = await Like.find().populate("likes");
+    const likes = await Like.find().populate("participantId").populate("likes");
     res.json(likes);
   }
 
+  // ===============================
+  // DELETE ALL
+  // ===============================
   static async deleteAll(req, res) {
     await Like.deleteMany({});
     await Match.deleteMany({});

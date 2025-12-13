@@ -2,7 +2,7 @@ const Participant = require("../models/Participant");
 
 class ParticipantController {
   static async findAll(req, res) {
-    const data = await Participant.find().sort({ createdAt: -1 });
+    const data = await Participant.find();
     res.json(data);
   }
 

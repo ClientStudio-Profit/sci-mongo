@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 
-const MatchSchema = new mongoose.Schema(
+const matchSchema = new mongoose.Schema(
   {
     p1: {
       type: mongoose.Schema.Types.ObjectId,
@@ -16,13 +16,7 @@ const MatchSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// 🔥 prevent duplicate match (A-B = B-A)
-MatchSchema.index(
-  {
-    p1: 1,
-    p2: 1,
-  },
-  { unique: true }
-);
+// prevent duplicate match
+matchSchema.index({ p1: 1, p2: 1 }, { unique: true });
 
-module.exports = mongoose.model("Match", MatchSchema);
+module.exports = mongoose.model("Match", matchSchema);
