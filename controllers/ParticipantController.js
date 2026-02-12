@@ -33,7 +33,7 @@ class ParticipantController {
     const updated = await Participant.findOneAndUpdate(
       { number, gender },
       req.body,
-      { new: true }
+      { new: true },
     );
 
     if (!updated)
@@ -43,8 +43,8 @@ class ParticipantController {
   }
 
   static async delete(req, res) {
-    const { number, gender } = req.params;
-    const deleted = await Participant.findOneAndDelete({ number, gender });
+    const { _id } = req.params;
+    const deleted = await Participant.findOneAndDelete({ _id });
 
     if (!deleted)
       return res.status(404).json({ message: "Participant not found" });
