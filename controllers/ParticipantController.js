@@ -17,11 +17,14 @@ class ParticipantController {
   }
 
   static async create(req, res) {
-    const { fullName, number, address, gender, image } = req.body;
+    const { fullName, number, address, gender, religion, birthYear, image } =
+      req.body;
     const participant = await Participant.create({
       fullName,
       number,
       address,
+      religion,
+      birthYear,
       gender,
       image,
     });
