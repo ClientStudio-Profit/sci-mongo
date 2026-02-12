@@ -43,7 +43,7 @@ class ParticipantController {
   }
 
   static async delete(req, res) {
-    const { _id } = req.params;
+    const _id = req.params.id;
     const deleted = await Participant.findOneAndDelete({ _id });
 
     if (!deleted)
