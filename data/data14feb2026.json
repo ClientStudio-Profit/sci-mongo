@@ -1,0 +1,344 @@
+[
+   {
+      "fullName": "Fransisca",
+      "number": 1,
+      "address": "",
+      "religion": "buddha",
+      "age": 37,
+      "gender": "F",
+      "image": ""
+   },
+   {
+      "fullName": "Mira Wardhani",
+      "number": 2,
+      "address": "",
+      "religion": "kristen",
+      "age": 39,
+      "gender": "F",
+      "image": ""
+   },
+   {
+      "fullName": "Meli",
+      "number": 3,
+      "address": "",
+      "religion": "buddha",
+      "age": 40,
+      "gender": "F",
+      "image": ""
+   },
+   {
+      "fullName": "Selvia Then",
+      "number": 4,
+      "address": "",
+      "religion": "kristen",
+      "age": 35,
+      "gender": "F",
+      "image": ""
+   },
+   {
+      "fullName": "Ely",
+      "number": 5,
+      "address": "",
+      "religion": "kristen",
+      "age": 36,
+      "gender": "F",
+      "image": ""
+   },
+   {
+      "fullName": "Lily",
+      "number": 6,
+      "address": "",
+      "religion": "kristen",
+      "age": 41,
+      "gender": "F",
+      "image": ""
+   },
+   {
+      "fullName": "Jesslyn Octaviani",
+      "number": 7,
+      "address": "",
+      "religion": "kristen",
+      "age": 29,
+      "gender": "F",
+      "image": ""
+   },
+   {
+      "fullName": "Medeline",
+      "number": 8,
+      "address": "",
+      "religion": "katolik",
+      "age": 34,
+      "gender": "F",
+      "image": ""
+   },
+   {
+      "fullName": "Daisy Irawati",
+      "number": 9,
+      "address": "",
+      "religion": "katolik",
+      "age": 45,
+      "gender": "F",
+      "image": ""
+   },
+   {
+      "fullName": "Anastasia Vita",
+      "number": 10,
+      "address": "",
+      "religion": "katolik",
+      "age": 25,
+      "gender": "F",
+      "image": ""
+   },
+   {
+      "fullName": "Noviana",
+      "number": 11,
+      "address": "",
+      "religion": "buddha",
+      "age": 35,
+      "gender": "F",
+      "image": ""
+   },
+   {
+      "fullName": "Nelly",
+      "number": 12,
+      "address": "",
+      "religion": "katolik",
+      "age": 42,
+      "gender": "F",
+      "image": ""
+   },
+   {
+      "fullName": "Cencen",
+      "number": 13,
+      "address": "",
+      "religion": "buddha",
+      "age": 39,
+      "gender": "F",
+      "image": ""
+   },
+   {
+      "fullName": "Angries",
+      "number": 14,
+      "address": "",
+      "religion": "kristen",
+      "age": 38,
+      "gender": "F",
+      "image": ""
+   },
+   {
+      "fullName": "Fanyati Maretta",
+      "number": 15,
+      "address": "",
+      "religion": "katolik",
+      "age": 33,
+      "gender": "F",
+      "image": ""
+   },
+   {
+      "fullName": "Marini",
+      "number": 16,
+      "address": "",
+      "religion": "buddha",
+      "age": 33,
+      "gender": "F",
+      "image": ""
+   },
+   {
+      "fullName": "Juvenita",
+      "number": 17,
+      "address": "",
+      "religion": "katolik",
+      "age": 33,
+      "gender": "F",
+      "image": ""
+   },
+   {
+      "fullName": "Fanny",
+      "number": 18,
+      "address": "",
+      "religion": "kristen",
+      "age": 36,
+      "gender": "F",
+      "image": ""
+   },
+   {
+      "fullName": "Edward",
+      "number": 1,
+      "address": "",
+      "religion": "buddha",
+      "age": 33,
+      "gender": "M",
+      "image": ""
+   },
+   {
+      "fullName": "Andhi Aditya",
+      "number": 2,
+      "address": "",
+      "religion": "katolik",
+      "age": 36,
+      "gender": "M",
+      "image": ""
+   },
+   {
+      "fullName": "Filipus",
+      "number": 3,
+      "address": "",
+      "religion": "kristen",
+      "age": 33,
+      "gender": "M",
+      "image": ""
+   },
+   {
+      "fullName": "Eddy Tam",
+      "number": 4,
+      "address": "",
+      "religion": "",
+      "age": null,
+      "gender": "M",
+      "image": ""
+   },
+   {
+      "fullName": "Yudie",
+      "number": 5,
+      "address": "",
+      "religion": "katolik",
+      "age": 42,
+      "gender": "M",
+      "image": ""
+   },
+   {
+      "fullName": "Patrick Wangsa",
+      "number": 6,
+      "address": "",
+      "religion": "katolik",
+      "age": 33,
+      "gender": "M",
+      "image": ""
+   },
+   {
+      "fullName": "Vincent",
+      "number": 7,
+      "address": "",
+      "religion": "",
+      "age": null,
+      "gender": "M",
+      "image": ""
+   },
+   {
+      "fullName": "Fernand",
+      "number": 8,
+      "address": "",
+      "religion": "kristen",
+      "age": 42,
+      "gender": "M",
+      "image": ""
+   },
+   {
+      "fullName": "Leo Setiawan",
+      "number": 9,
+      "address": "",
+      "religion": "konghucu",
+      "age": 47,
+      "gender": "M",
+      "image": ""
+   },
+   {
+      "fullName": "Albert",
+      "number": 10,
+      "address": "",
+      "religion": "kristen",
+      "age": 38,
+      "gender": "M",
+      "image": ""
+   },
+   {
+      "fullName": "Jacob",
+      "number": 11,
+      "address": "",
+      "religion": "kristen",
+      "age": 40,
+      "gender": "M",
+      "image": ""
+   },
+   {
+      "fullName": "Illyas Trijaya Santos",
+      "number": 12,
+      "address": "",
+      "religion": "katolik",
+      "age": 37,
+      "gender": "M",
+      "image": ""
+   },
+   {
+      "fullName": "Joshua Renata",
+      "number": 13,
+      "address": "",
+      "religion": "kristen",
+      "age": 30,
+      "gender": "M",
+      "image": ""
+   },
+   {
+      "fullName": "Tanrianto",
+      "number": 14,
+      "address": "",
+      "religion": "kristen",
+      "age": 38,
+      "gender": "M",
+      "image": ""
+   },
+   {
+      "fullName": "Robby Renata",
+      "number": 15,
+      "address": "",
+      "religion": "kristen",
+      "age": 35,
+      "gender": "M",
+      "image": ""
+   },
+   {
+      "fullName": "Edwin",
+      "number": 16,
+      "address": "",
+      "religion": "buddha",
+      "age": 38,
+      "gender": "M",
+      "image": ""
+   },
+   {
+      "fullName": "Hendra Wijaya",
+      "number": 17,
+      "address": "",
+      "religion": "buddha",
+      "age": 38,
+      "gender": "M",
+      "image": ""
+   },
+   {
+      "fullName": "Jason Rumpun",
+      "number": 18,
+      "address": "",
+      "religion": "kristen",
+      "age": 44,
+      "gender": "M",
+      "image": ""
+   },
+   {
+      "fullName": "Albert Tribudiarto",
+      "number": 19,
+      "address": "",
+      "religion": "katolik",
+      "age": 45,
+      "gender": "M",
+      "image": ""
+   },
+   {
+      "fullName": "Tomy",
+      "number": 20,
+      "address": "",
+      "religion": "kristen",
+      "age": 45,
+      "gender": "M",
+      "image": ""
+   }
+]
