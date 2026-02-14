@@ -7,7 +7,7 @@ const ParticipantSchema = new mongoose.Schema(
     address: { type: String, default: "" },
 
     religion: { type: String, default: "" }, // ✅ fix tipe
-    birthYear: { type: Number }, // ✅ fix tipe
+    age: { type: Number }, // ✅ fix tipe
 
     gender: { type: String, enum: ["M", "F"], required: true },
     image: { type: String, default: "" },
