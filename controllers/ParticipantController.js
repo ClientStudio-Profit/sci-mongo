@@ -32,11 +32,11 @@ class ParticipantController {
   }
 
   static async update(req, res) {
-    const { number, gender } = req.params;
+    const { id } = req.params;
     const updated = await Participant.findOneAndUpdate(
-      { number, gender },
+      { _id: id },
       req.body,
-      { new: true },
+      { new: true, runValidators: true },
     );
 
     if (!updated)

@@ -137,9 +137,12 @@ class LikeController {
   }
 
   static async deleteOne(req, res) {
-    await Like.findByIdAndDelete(req.params.id);
+    const deleted = await Like.findByIdAndDelete(req.params.id);
+    if (!deleted)
+      return res.status(404).json({ message: "Like not found" });
+
     await Match.deleteMany({
-      $or: [{ p1: req.params.id }, { p2: req.params.id }],
+      $or: [{ p1: deleted.participantId }, { p2: deleted.participantId }],
     });
 
     res.json({ message: "Like deleted" });
